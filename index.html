@@ -5,334 +5,522 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SHANA Enterprise - Wholesale Catalog</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap');
 
 :root{
-  --bg:#0f0f0f;
-  --card:rgba(26,26,26,0.7);
+  --bg:#070709;
+  --card:rgba(20,20,25,0.45);
+  --glass-border:rgba(251,191,36,0.25);
   --accent:#fbbf24;
-  --accent-glow:rgba(251,191,36,0.4);
-  --text:#ffffff;
-  --muted:#a1a1aa;
-  --border:rgba(255,255,255,0.1);
-  --success:#22c55e;
-  --danger:#ef4444;
+  --accent-dark:#f59e0b;
+  --accent-glow:rgba(251,191,36,0.5);
+  --green:#22c55e;
+  --red:#ef4444;
+  --blue:#3b82f6;
+  --purple:#a855f7;
+  --text:#f9fafb;
+  --muted:#9ca3af;
+  --border:#2d2d2d;
 }
-
-*{margin:0;padding:0;box-sizing:border-box}
-
+*{box-sizing:border-box}
 body{
-  font-family:'Inter',system-ui,sans-serif;
+  font-family:'Space Grotesk', 'Segoe UI',Arial,sans-serif;
   background:var(--bg);
-  background-image:
-    radial-gradient(circle at 20% 20%, rgba(251,191,36,0.15) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(251,191,36,0.1) 0%, transparent 50%);
   color:var(--text);
-  min-height:100vh;
-  padding-bottom:200px;
+  margin:0;
+  padding:0;
+  padding-bottom:240px;
+  position:relative;
+  overflow-x:hidden;
 }
 
-/* Header */
+/* Animated background grid + glow */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    linear-gradient(transparent 0%, transparent 98%, rgba(251,191,36,0.06) 100%) 0 0/100% 50px,
+    linear-gradient(90deg, transparent 0%, transparent 98%, rgba(251,191,36,0.06) 100%) 0 0/50px 100%;
+  animation:moveGrid 25s linear infinite;
+  pointer-events:none;
+  z-index:0;
+}
+body::after{
+  content:'';
+  position:fixed;
+  width:700px;
+  height:700px;
+  background:radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  top:15%;
+  left:50%;
+  transform:translateX(-50%);
+  filter:blur(100px);
+  animation:floatGlow 10s ease-in-out infinite;
+  pointer-events:none;
+  z-index:0;
+}
+@keyframes moveGrid{
+ 0%{transform:translate(0,0)}
+ 100%{transform:translate(50px,50px)}
+}
+@keyframes floatGlow{
+ 0%,100%{transform:translateX(-50%) translateY(0) scale(1)}
+ 50%{transform:translateX(-50%) translateY(-40px) scale(1.15)}
+}
+
 .header{
-  backdrop-filter:blur(20px);
-  background:rgba(251,191,36,0.95);
-  color:#0f0f0f;
-  padding:24px 16px;
-  text-align:center;
   position:sticky;
   top:0;
   z-index:100;
-  box-shadow:0 8px 32px rgba(0,0,0,0.3);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  background:linear-gradient(135deg,rgba(251,191,36,0.95),rgba(245,158,11,0.95));
+  color:#0a0a0a;
+  padding:24px 15px;
+  text-align:center;
+  box-shadow:0 8px 32px rgba(251,191,36,0.35);
+  border-bottom:1px solid rgba(0,0,0,0.15);
 }
 .logo{
-  width:80px;
-  height:80px;
+  width:90px;
+  height:90px;
   border-radius:50%;
+  background:white;
+  padding:6px;
   margin:0 auto 12px;
-  border:3px solid #0f0f0f;
+  border:2px solid rgba(0,0,0,0.2);
   object-fit:cover;
-  box-shadow:0 8px 24px rgba(0,0,0,0.3)
+  box-shadow:0 0 30px rgba(0,0,0,0.4);
+  animation:pulseLogo 3s ease-in-out infinite;
+}
+@keyframes pulseLogo{
+ 0%,100%{box-shadow:0 0 30px rgba(0,0,0,0.4)}
+ 50%{box-shadow:0 0 45px rgba(251,191,36,0.7)}
 }
 .header h1{
+  margin:0;
   font-size:26px;
   font-weight:800;
-  letter-spacing:-0.5px;
-  margin-bottom:6px
+  letter-spacing:2px;
+  text-transform:uppercase;
 }
 .header p{
-  font-size:14px;
+  margin:8px 0;
+  font-size:13px;
   font-weight:600;
   opacity:0.9
 }
-.badge-row{
-  display:flex;
-  gap:8px;
-  justify-content:center;
-  flex-wrap:wrap;
-  margin-top:12px
-}
-.badge{
-  background:rgba(0,0,0,0.2);
-  color:#0f0f0f;
-  padding:6px 14px;
-  border-radius:20px;
-  font-size:12px;
-  font-weight:700;
-  backdrop-filter:blur(10px)
-}
-
-/* Sync Status */
-.sync-status{
-  position:fixed;
-  top:100px;
-  right:16px;
-  z-index:999;
-  background:var(--success);
-  color:white;
-  padding:8px 16px;
-  border-radius:30px;
-  font-size:12px;
-  font-weight:700;
-  box-shadow:0 8px 24px rgba(34,197,94,0.4);
-  backdrop-filter:blur(10px)
-}
-
-/* Special Banner */
 .special-banner{
-  background:linear-gradient(90deg,#fbbf24,#f59e0b);
-  color:#0f0f0f;
+  backdrop-filter:blur(20px);
+  background:rgba(251,191,36,0.95);
+  color:#0a0a0a;
   padding:14px;
   text-align:center;
-  font-weight:700;
+  font-weight:bold;
+  font-size:14px;
   display:none;
-  animation:slideDown 0.3s ease
+  animation:pulse 2s infinite, slideDown 0.4s ease;
+  border-bottom:1px solid rgba(0,0,0,0.15);
 }
+@keyframes pulse{
+ 0%,100%{opacity:1}
+ 50%{opacity:0.85}
 @keyframes slideDown{
   from{transform:translateY(-100%);opacity:0}
   to{transform:translateY(0);opacity:1}
+}
 .special-banner.show{display:block}
 
-/* Container */
 .container{
-  padding:24px 16px;
+  padding:24px 15px;
   max-width:1200px;
-  margin:0 auto
+  margin:0 auto;
+  position:relative;
+  z-index:1
 }
-
-/* Admin Panel */
-.admin-panel{
-  backdrop-filter:blur(20px);
-  background:var(--card);
-  border:1px solid var(--border);
+.badge{
+  background:rgba(0,0,0,0.25);
+  color:white;
+  padding:6px 14px;
   border-radius:20px;
-  padding:20px;
-  margin-bottom:32px;
-  box-shadow:0 8px 32px rgba(0,0,0,0.4)
+  font-size:11px;
+  font-weight:700;
+  display:inline-block;
+  margin:4px;
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,0.1)
 }
-.admin-panel h4{
-  color:var(--accent);
-  margin-bottom:12px;
-  font-size:15px
-}
-.admin-btns{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap
-}
-.btn-small{
-  padding:8px 14px;
-  border:none;
-  border-radius:12px;
-  font-weight:600;
-  font-size:13px;
-  cursor:pointer;
-  transition:all 0.2s
-}
-.btn-small:active{transform:scale(0.96)}
+.badge.red{background:rgba(239,68,68,0.9)}
+.badge.blue{background:rgba(59,130,246,0.9)}
 
-/* Section Title */
-.section-title{
-  font-size:22px;
-  font-weight:800;
-  margin:40px 0 20px;
-  display:flex;
-  align-items:center;
-  gap:10px
-}
-.section-title::before{
-  content:'';
-  width:4px;
-  height:24px;
-  background:var(--accent);
-  border-radius:2px
-}
-
-/* Grid */
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
-  gap:20px
-}
-
-/* Product Card */
-.card{
-  backdrop-filter:blur(20px);
+.glass-panel{
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
   background:var(--card);
-  border:1px solid var(--border);
-  border-radius:24px;
-  overflow:hidden;
-  transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
-  position:relative
+  border:1px solid var(--glass-border);
+  border-radius:20px;
+  padding:16px;
+  margin:16px 0;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+  position:relative;
+  overflow:hidden
 }
+.glass-panel::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:-100%;
+  width:100%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:scanLine 3s linear infinite;
+}
+@keyframes scanLine{
+ 0%{left:-100%}
+ 100%{left:100%}
+}
+
+.card{
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  background:var(--card);
+  border-radius:20px;
+  padding:0;
+  margin:12px 0;
+  border:1px solid var(--glass-border);
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+  position:relative;
+  transition:all 0.4s cubic-bezier(0.4,0,0.2,1);
+  overflow:hidden
+}
+.card::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg,transparent,rgba(251,191,36,0.08),transparent);
+  opacity:0;
+  transition:opacity 0.4s
+}
+.card:hover::before{opacity:1}
 .card:hover{
-  transform:translateY(-8px);
-  box-shadow:0 20px 40px rgba(251,191,36,0.2);
-  border-color:var(--accent-glow)
+  transform:translateY(-6px) scale(1.02);
+  box-shadow:0 20px 50px rgba(251,191,36,0.25);
+  border-color:var(--accent)
 }
-.card.oos{opacity:0.3;pointer-events:none}
+.card.oos{opacity:0.35}
 .card.oos::after{
   content:'OUT OF STOCK';
   position:absolute;
   top:50%;
   left:50%;
-  transform:translate(-50%,-50%) rotate(-15deg);
-  background:var(--danger);
+  transform:translate(-50%,-50%) rotate(-12deg);
+  background:var(--red);
   color:white;
-  padding:12px 28px;
-  font-weight:800;
-  border-radius:12px;
-  font-size:14px;
+  padding:10px 24px;
+  font-weight:bold;
+  border-radius:8px;
+  font-size:15px;
   z-index:10;
-  box-shadow:0 8px 24px rgba(239,68,68,0.5)
+  box-shadow:0 0 30px var(--red)
 }
 .card img{
   width:100%;
-  height:220px;
+  height:200px;
   object-fit:cover;
-  background:#1a1a1a
+  border-bottom:1px solid var(--glass-border)
 }
-.card-content{padding:18px}
+.card-content{padding:16px}
 .card h3{
-  font-size:18px;
-  font-weight:700;
+  margin:8px 0;
   color:var(--accent);
-  margin-bottom:8px
-}
-.card p{
-  font-size:14px;
-  color:var(--muted);
-  line-height:1.6;
-  margin-bottom:12px
-}
-.price-row{
-  display:flex;
-  align-items:baseline;
-  gap:10px;
-  margin-bottom:14px
+  font-size:17px;
+  font-weight:700
 }
 .price{
-  font-size:24px;
-  font-weight:800;
-  color:var(--accent)
+  font-size:20px;
+  font-weight:bold;
+  color:var(--accent);
+  text-shadow:0 0 20px var(--accent-glow)
 }
 .old-price{
-  font-size:15px;
   text-decoration:line-through;
-  color:var(--muted)
+  color:var(--muted);
+  font-size:13px;
+  margin-left:8px
 }
-.qty-row{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  margin-bottom:14px
-}
-.qty-input{
-  flex:1;
-  padding:12px;
-  background:rgba(0,0,0,0.3);
-  border:1px solid var(--border);
-  border-radius:12px;
-  color:var(--text);
-  font-weight:600;
-  font-size:15px;
-  text-align:center
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:18px
 }
 .btn{
-  width:100%;
-  padding:14px;
-  background:linear-gradient(135deg,var(--accent),#f59e0b);
-  color:#0f0f0f;
+  background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+  color:#0a0a0a;
   border:none;
-  border-radius:14px;
-  font-weight:700;
-  font-size:15px;
+  padding:13px 18px;
+  border-radius:12px;
+  font-weight:bold;
   cursor:pointer;
-  transition:all 0.2s
+  width:100%;
+  margin-top:10px;
+  font-size:14px;
+  position:relative;
+  overflow:hidden;
+  transition:all 0.3s
+}
+.btn::before{
+  content:'';
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:0;
+  height:0;
+  background:rgba(255,255,255,0.3);
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  transition:width 0.5s,height 0.5s
+}
+.btn:active::before{
+  width:300px;
+  height:300px
 }
 .btn:active{transform:scale(0.97)}
-.btn:disabled{background:#52525b;color:#a1a1aa;cursor:not-allowed}
+.btn:disabled{
+  background:var(--muted);
+  cursor:not-allowed
+}
+.btn-whatsapp{background:#25D366;color:white}
+.btn-secondary{background:#374151;color:white;font-size:12px}
+.btn-blue{background:var(--blue);color:white}
+.btn-red{background:var(--red);color:white;font-size:11px;padding:6px 10px}
+.btn-purple{background:var(--purple);color:white}
+.btn-green{background:var(--green);color:white}
 
-/* Cart */
+.section-title{
+  font-size:20px;
+  margin:36px 0 16px 0;
+  color:var(--accent);
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  gap:12px
+}
+.section-title::after{
+  content:'';
+  flex:1;
+  height:1px;
+  background:linear-gradient(90deg,var(--accent),transparent);
+  animation:glowLine 2s ease-in-out infinite
+}
+@keyframes glowLine{
+ 0%,100%{opacity:0.3}
+ 50%{opacity:1}
+}
+
+.company{
+  font-size:12px;
+  color:var(--muted);
+  text-align:center;
+  margin:30px 0;
+  line-height:1.8
+}
+.qty-input{
+  width:70px;
+  padding:10px;
+  border:1px solid var(--glass-border);
+  background:rgba(0,0,0,0.3);
+  color:var(--text);
+  border-radius:10px;
+  text-align:center;
+  margin:0 8px;
+  font-weight:600;
+  backdrop-filter:blur(10px)
+}
+.qty-input:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 20px var(--accent-glow)
+}
+input[type="text"]{
+  width:100%;
+  padding:12px;
+  margin:6px 0;
+  border:1px solid var(--glass-border);
+  background:rgba(0,0,0,0.3);
+  color:var(--text);
+  border-radius:10px;
+  box-sizing:border-box;
+  backdrop-filter:blur(10px)
+}
+input[type="text"]:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 20px var(--accent-glow)
+}
+
+/* FIXED CART */
 .cart{
   position:fixed;
   bottom:0;
   left:0;
   right:0;
-  backdrop-filter:blur(30px);
-  background:rgba(26,26,26,0.95);
+  backdrop-filter:blur(30px) saturate(180%);
+  -webkit-backdrop-filter:blur(30px) saturate(180%);
+  background:rgba(10,10,10,0.85);
+  padding:18px 16px;
   border-top:2px solid var(--accent);
-  padding:20px 16px;
-  max-height:60vh;
+  box-shadow:0 -10px 40px rgba(251,191,36,0.3);
+  max-height:320px;
   overflow-y:auto;
-  box-shadow:0 -12px 40px rgba(0,0,0,0.5)
+  z-index:200
+}
+.cart::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:scanLine 2s linear infinite
 }
 .cart-header{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  margin-bottom:16px
+  margin-bottom:12px
 }
 .cart-total{
-  font-size:28px;
-  font-weight:800;
-  color:var(--accent)
+  font-size:24px;
+  font-weight:bold;
+  color:var(--accent);
+  text-shadow:0 0 20px var(--accent-glow)
 }
 .cart-item{
-  background:rgba(0,0,0,0.3);
-  padding:12px;
-  border-radius:14px;
-  margin-bottom:10px;
+  backdrop-filter:blur(10px);
+  background:rgba(20,20,25,0.5);
+  border:1px solid var(--glass-border);
+  padding:10px;
+  border-radius:10px;
+  margin-bottom:6px;
   display:flex;
   justify-content:space-between;
-  align-items:center
+  align-items:center;
+  font-size:13px
 }
 
-/* Modal */
+/* Modal Styles */
 .modal{
   display:none;
   position:fixed;
-  inset:0;
-  background:rgba(0,0,0,0.85);
-  backdrop-filter:blur(10px);
   z-index:1000;
-  padding:20px;
-  overflow-y:auto
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.85);
+  backdrop-filter:blur(20px)
 }
 .modal-content{
+  backdrop-filter:blur(30px) saturate(180%);
   background:var(--card);
-  backdrop-filter:blur(30px);
-  border:1px solid var(--border);
-  border-radius:24px;
+  margin:5% auto;
   padding:24px;
+  border-radius:20px;
+  width:90%;
   max-width:500px;
-  margin:40px auto
+  border:1px solid var(--glass-border);
+  box-shadow:0 20px 60px rgba(0,0,0,0.6)
 }
-
-/* Responsive */
-@media(max-width:640px){
+.close{
+  float:right;
+  font-size:28px;
+  cursor:pointer;
+  color:var(--muted);
+  transition:color 0.3s
+}
+.close:hover{color:var(--accent)}
+.bank-details{
+  background:rgba(30,41,59,0.5);
+  border:2px solid var(--blue);
+  padding:16px;
+  border-radius:12px;
+  margin:16px 0;
+  backdrop-filter:blur(10px)
+}
+.qr-box{
+  text-align:center;
+  margin:16px 0;
+  padding:18px;
+  background:rgba(0,0,0,0.3);
+  border:2px dashed var(--accent);
+  border-radius:14px
+}
+.qr-box img{
+  width:180px;
+  height:180px;
+  margin:10px auto;
+  display:block
+}
+.admin-panel{
+  background:var(--card);
+  backdrop-filter:blur(20px) saturate(180%);
+  padding:16px;
+  border-radius:16px;
+  margin:18px 0;
+  border:1px solid var(--glass-border);
+  box-shadow:0 8px 32px rgba(0,0,0,0.5)
+}
+.admin-panel h4{
+  margin:5px 0 12px 0;
+  font-size:14px;
+  color:var(--accent)
+}
+.toggle-btn{
+  background:#374151;
+  color:white;
+  border:none;
+  padding:5px 10px;
+  border-radius:6px;
+  font-size:11px;
+  cursor:pointer;
+  margin-left:5px
+}
+.copy-box{
+  display:flex;
+  gap:6px;
+  margin-top:10px
+}
+.copy-box input{
+  flex:1;
+  padding:10px;
+  border:1px solid var(--glass-border);
+  background:rgba(0,0,0,0.3);
+  color:var(--text);
+  border-radius:10px;
+  font-size:12px;
+  backdrop-filter:blur(10px)
+}
+.sync-status{
+  position:fixed;
+  top:80px;
+  right:12px;
+  z-index:999;
+  backdrop-filter:blur(20px);
+  background:rgba(34,197,94,0.9);
+  color:white;
+  padding:8px 16px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:bold;
+  box-shadow:0 0 30px rgba(34,197,94,0.5);
+  animation:pulse 2s infinite
+}
+.admin-only{display:block}
+@media(max-width:600px){
  .grid{grid-template-columns:1fr}
  .header h1{font-size:22px}
- .card img{height:200px}
 </style>
 </head>
 <body>
@@ -347,26 +535,26 @@ body{
  <img src="https://files.catbox.moe/iclxqr.jpg" alt="SHANA Enterprise Logo" class="logo">
   <h1>SHANA ENTERPRISE</h1>
   <p>Perfumes • Face Products • Bags | Wholesale & Retail</p>
-  <div class="badge-row">
+  <div>
     <span class="badge">Free Delivery 20km</span>
     <span class="badge">Bulk Discounts</span>
-    <span class="badge">EFT + QR Pay</span>
+    <span class="badge blue">EFT + QR Pay</span>
   </div>
 </div>
 
 <div class="container">
 
 <!-- ADMIN PANEL -->
-<div class="admin-panel admin-only" id="adminPanel">
+<div class="glass-panel admin-only" id="adminPanel">
   <h4>⚙️ Admin Controls - Live Sync to All Clients</h4>
-  <div class="admin-btns">
-    <button class="btn-small" style="background:#52525b;color:white" onclick="toggleSpecial()">Toggle Special</button>
-    <button class="btn-small" style="background:#3b82f6;color:white" onclick="openDeliveryTracker()">Delivery Status</button>
-    <button class="btn-small" style="background:var(--success);color:white" onclick="copyClientLink()">📤 Send Link</button>
+  <button class="btn-secondary" onclick="toggleSpecial()">Toggle Monthly Special</button>
+  <button class="btn-blue" onclick="openDeliveryTracker()">Update Delivery Status</button>
+  <button class="btn-green" onclick="copyClientLink()">📤 Send Client Link</button>
+  <div class="copy-box" id="copyBox" style="display:none">
+    <input type="text" id="clientLink" readonly>
+    <button class="btn-whatsapp" onclick="shareWhatsApp()">Share</button>
   </div>
-  <div class="copy-box" id="copyBox" style="display:none;margin-top:12px">
-    <input type="text" id="clientLink" readonly style="width:100%;padding:10px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:10px;color:white">
-  </div>
+  <small style="display:block;margin-top:8px;color:var(--muted)">Changes sync instantly to all client phones</small>
 </div>
 
 <!-- PERFUME BUNDLES -->
@@ -374,53 +562,257 @@ body{
 <div class="grid">
 
 <div class="card" id="cardA" data-id="cardA">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardA')">OOS</button>
   <img src="https://files.catbox.moe/b781oq.jpg" alt="Perfume Starter Pack">
   <div class="card-content">
-    <h3>Perfume Starter Pack</h3>
-    <p>Perfect for resellers<br>6x 50ml • 6x 30ml • 12x Testers</p>
-    <div class="price-row">
-      <span class="price">R450</span>
-      <span class="old-price">R540</span>
-    </div>
-    <div class="qty-row">
+    <h3>Perfume Starter Pack - R450</h3>
+    <p><b>Perfect for resellers</b><br>6x 50ml Designer Inspired Perfumes<br>6x 30ml Oil Perfumes<br>12x Testers</p>
+    <div><span class="price">R450</span> <span class="old-price">R540</span></div>
+    <div style="margin-top:10px;display:flex;gap:10px">
       <input type="number" class="qty-input" id="packA" value="0" min="0">
-      <button class="btn" onclick="addToCart('Perfume Starter Pack', 450, 'packA')">Add</button>
+      <button class="btn" id="btnA" onclick="addToCart('Perfume Starter Pack', 450, 'packA')" style="flex:1">Add to Order</button>
     </div>
   </div>
 </div>
 
 <div class="card" id="cardB" data-id="cardB">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardB')">OOS</button>
   <img src="https://files.catbox.moe/bjzrgb.jpg" alt="Luxury Perfume Pack">
   <div class="card-content">
-    <h3>Luxury Perfume Pack</h3>
-    <p>Premium range<br>12x 100ml • 6x Gift Sets • 12x Mini</p>
-    <div class="price-row">
-      <span class="price">R680</span>
-      <span class="old-price">R820</span>
-    </div>
-    <div class="qty-row">
+    <h3>Luxury Perfume Pack - R680</h3>
+    <p><b>Premium range</b><br>12x 100ml Premium Perfumes<br>6x Gift Sets<br>12x Mini Sprays</p>
+    <div><span class="price">R680</span> <span class="old-price">R820</span></div>
+    <div style="margin-top:10px;display:flex;gap:10px">
       <input type="number" class="qty-input" id="packB" value="0" min="0">
-      <button class="btn" onclick="addToCart('Luxury Perfume Pack', 680, 'packB')">Add</button>
+      <button class="btn" id="btnB" onclick="addToCart('Luxury Perfume Pack', 680, 'packB')" style="flex:1">Add to Order</button>
     </div>
   </div>
 </div>
 
 </div>
 
-<!-- Add your other sections here using the same card structure -->
-<!-- Face & Skincare, Handbags, Traveling Bags -->
+<!-- FACE & SKINCARE PRODUCTS -->
+<div class="section-title">🧴 Face & Skincare Products</div>
+<div class="grid">
+
+<div class="card" id="cardS1" data-id="cardS1">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardS1')">OOS</button>
+  <img src="https://files.catbox.moe/fkw1lp.jpg" alt="Face Care Pack">
+  <div class="card-content">
+    <h3>Face Care Pack - R1,250</h3>
+    <p>24x Face Cleansers<br>24x Moisturizers<br>12x Serums<br>12x Face Masks</p>
+    <div><span class="price">R1,250</span> <span class="old-price">R1,520</span></div>
+    <div style="margin-top:10px;display:flex;gap:10px">
+      <input type="number" class="qty-input" id="super1" value="0" min="0">
+      <button class="btn" id="btnS1" onclick="addToCart('Face Care Pack', 1250, 'super1')" style="flex:1">Add to Order</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="cardS2" data-id="cardS2">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardS2')">OOS</button>
+  <img src="https://files.catbox.moe/43xtsf.jpg" alt="Skincare Bulk Pack">
+  <div class="card-content">
+    <h3>Skincare Bulk Pack - R2,100</h3>
+    <p>48x Toners<br>48x Face Creams<br>24x Eye Creams<br>24x Scrubs</p>
+    <div><span class="price">R2,100</span> <span class="old-price">R2,580</span></div>
+    <div style="margin-top:10px;display:flex;gap:10px">
+      <input type="number" class="qty-input" id="super2" value="0" min="0">
+      <button class="btn" id="btnS2" onclick="addToCart('Skincare Bulk Pack', 2100, 'super2')" style="flex:1">Add to Order</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="cardS3" data-id="cardS3">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardS3')">OOS</button>
+  <img src="https://files.catbox.moe/2szmdu.jpg" alt="Scrub Pack">
+  <div class="card-content">
+    <h3>Scrub Pack - R360</h3>
+    <p>24x Face Scrubs<br>Exfoliating</p>
+    <div><span class="price">R360</span></div>
+    <div style="margin-top:10px;display:flex;gap:10px">
+      <input type="number" class="qty-input" id="super3" value="0" min="0">
+      <button class="btn" id="btnS3" onclick="addToCart('Scrub Pack', 360, 'super3')" style="flex:1">Add to Order</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="cardS4" data-id="cardS4">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardS4')">OOS</button>
+  <img src="https://files.catbox.moe/ivvyhn.jpg" alt="Premium Face Kit">
+  <div class="card-content">
+    <h3>Premium Face Kit - R1,200</h3>
+    <p>Full routine set<br>12 kits</p>
+    <div><span class="price">R1,200</span></div>
+    <div style="margin-top:10px;display:flex;gap:10px">
+      <input type="number" class="qty-input" id="super4" value="0" min="0">
+      <button class="btn" id="btnS4" onclick="addToCart('Premium Face Kit', 1200, 'super4')" style="flex:1">Add to Order</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- BAGS COLLECTION -->
+<div class="section-title">👜 Handbags Collection</div>
+<div class="grid">
+
+<div class="card" id="cardHandbag1" data-id="cardHandbag1">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardHandbag1')">OOS</button>
+  <img src="https://files.catbox.moe/96yrtm.jpg" alt="Handbag 1">
+  <div class="card-content">
+    <h3>Ladies Handbag Set A - R960</h3>
+    <p>12 units/case<br>Mixed colors & styles<br>Wholesale: R80 each</p>
+    <div><span class="price">R960/case</span></div>
+    <div style="margin-top:10px;display:flex;gap:10px">
+      <input type="number" class="qty-input" id="handbag1" value="0" min="0">
+      <button class="btn" id="btnHandbag1" onclick="addToCart('Ladies Handbag Set A x12', 960, 'handbag1')" style="flex:1">Add</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="cardHandbag2" data-id="cardHandbag2">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardHandbag2')">OOS</button>
+  <img src="https://files.catbox.moe/vh3wdl.jpg" alt="Handbag 2">
+  <div class="card-content">
+    <h3>Ladies Handbag Set B - R1,080</h3>
+    <p>12 units/case<br>PU Leather<br>Wholesale: R90 each</p>
+    <div><span class="price">R1,080/case</span></div>
+    <div style="margin-top:10px;display:flex;gap:10px">
+      <input type="number" class="qty-input" id="handbag2" value="0" min="0">
+      <button class="btn" id="btnHandbag2" onclick="addToCart('Ladies Handbag Set B x12', 1080, 'handbag2')" style="flex:1">Add</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="cardHandbag3" data-id="cardHandbag3">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardHandbag3')">OOS</button>
+  <img src="https://files.catbox.moe/wu2g2o.jpg" alt="Handbag 3">
+  <div class="card-content">
+    <h3>Sling Bag Set - R720</h3>
+    <p>12 units/case<br>Crossbody style<br>Wholesale: R60 each</p>
+    <div><span class="price">R720/case</span></div>
+    <div style="margin-top:10px;display:flex;gap:10px">
+      <input type="number" class="qty-input" id="handbag3" value="0" min="0">
+      <button class="btn" id="btnHandbag3" onclick="addToCart('Sling Bag Set x12', 720, 'handbag3')" style="flex:1">Add</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="cardHandbag4" data-id="cardHandbag4">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardHandbag4')">OOS</button>
+  <img src="https://files.catbox.moe/2ldvhd.jpg" alt="Handbag 4">
+  <div class="card-content">
+    <h3>Premium Handbag Set - R1,440</h3>
+    <p>12 units/case<br>High quality finish<br>Wholesale: R120 each</p>
+    <div><span class="price">R1,440/case</span></div>
+    <div style="margin-top:10px;display:flex;gap:10px">
+      <input type="number" class="qty-input" id="handbag4" value="0" min="0">
+      <button class="btn" id="btnHandbag4" onclick="addToCart('Premium Handbag Set x12', 1440, 'handbag4')" style="flex:1">Add</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- TRAVELING BAGS -->
+<div class="section-title">🧳 Traveling Bags</div>
+<div class="grid">
+
+<div class="card" id="cardTravel1" data-id="cardTravel1">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardTravel1')">OOS</button>
+  <img src="https://files.catbox.moe/b781oq.jpg" alt="Travel Bag 1">
+  <div class="card-content">
+    <h3>Duffel Travel Bag Set - R1,200</h3>
+    <p>6 units/case<br>Heavy duty material<br>Wholesale: R200 each</p>
+    <div><span class="price">R1,200/case</span></div>
+    <div style="margin-top:10px;display:flex;gap:10px">
+      <input type="number" class="qty-input" id="travel1" value="0" min="0">
+      <button class="btn" id="btnTravel1" onclick="addToCart('Duffel Travel Bag Set x6', 1200, 'travel1')" style="flex:1">Add</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="cardTravel2" data-id="cardTravel2">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardTravel2')">OOS</button>
+  <img src="https://files.catbox.moe/3b2iuo.jpg" alt="Travel Bag 2">
+  <div class="card-content">
+    <h3>Luggage Travel Set - R1,800</h3>
+    <p>3 piece set<br>Wheels + Handle<br>Wholesale: R600 each</p>
+    <div><span class="price">R1,800/set</span></div>
+    <div style="margin-top:10px;display:flex;gap:10px">
+      <input type="number" class="qty-input" id="travel2" value="0" min="0">
+      <button class="btn" id="btnTravel2" onclick="addToCart('Luggage Travel Set x3', 1800, 'travel2')" style="flex:1">Add</button>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="cardTravel3" data-id="cardTravel3">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardTravel3')">OOS</button>
+  <img src="https://files.catbox.moe/ewnqt9.jpg" alt="Travel Bag 3">
+  <div class="card-content">
+    <h3>Backpack Travel Set - R1,500</h3>
+    <p>6 units/case<br>Laptop compartment<br>Wholesale: R250 each</p>
+    <div><span class="price">R1,500/case</span></div>
+    <div style="margin-top:10px;display:flex;gap:10px">
+      <input type="number" class="qty-input" id="travel3" value="0" min="0">
+      <button class="btn" id="btnTravel3" onclick="addToCart('Backpack Travel Set x6', 1500, 'travel3')" style="flex:1">Add</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- INVOICE GENERATOR -->
+<div class="section-title admin-only">🧾 Invoice Generator</div>
+<div class="glass-panel admin-only">
+  <h3>Create Invoice for Client</h3>
+  <input type="text" id="clientName" placeholder="Client/Shop Name">
+  <input type="text" id="clientPhone" placeholder="Client Phone">
+  <input type="text" id="clientAddress" placeholder="Delivery Address">
+  <button class="btn btn-purple" onclick="generateInvoicePDF()">📄 Generate Invoice PDF</button>
+  <button class="btn btn-whatsapp" onclick="sendInvoiceWhatsApp()">📱 Send Invoice via WhatsApp</button>
+</div>
+
+<div class="company">
+  <b>SHANA ENTERPRISE PTY LTD</b><br>
+  Perfumes • Face Products • Bags - Wholesale & Retail<br>
+  📞 <b>+27 70 306 8050</b><br>
+  📧 <b>shanaenterprise@gmail.com</b>
+</div>
 
 </div>
 
 <!-- CART -->
 <div class="cart" id="cartBox" style="display:none">
   <div class="cart-header">
-    <div><strong>Cart:</strong> <span id="cartItems">0 items</span></div>
-    <button class="btn-small" style="background:var(--danger);color:white" onclick="clearCart()">Clear</button>
+    <div><b>Your Order:</b> <span id="cartItems">0 items</span></div>
+    <button class="btn-red" onclick="clearCart()">🗑️ Cancel Order</button>
   </div>
   <div id="cartList"></div>
-  <div class="cart-total">R<span id="cartTotal">0</span></div>
-  <button class="btn" onclick="sendWhatsAppOrder()">📱 Order on WhatsApp</button>
+  <div class="cart-total">Total: R<span id="cartTotal">0</span></div>
+  <button class="btn btn-whatsapp" onclick="sendWhatsAppOrder()">📱 Send Order via WhatsApp</button>
+  <button class="btn btn-blue" onclick="openPaymentModal()">💳 Pay with QR/EFT</button>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div id="paymentModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closePaymentModal()">&times;</span>
+    <h3>💳 Pay with QR Code - Standard Bank</h3>
+    <div class="qr-box">
+      <p><b>Scan to Pay SHANA Enterprise</b></p>
+      <img id="qrCode" src="" alt="QR Code">
+      <p><b>Amount: R<span id="qrAmount">0</span></b></p>
+    </div>
+    <div class="bank-details">
+      <p><b>Bank:</b> Standard Bank</p>
+      <p><b>Account Name:</b> SHANA ENTERPRISE PTY LTD</p>
+      <p><b>Account Number:</b> 10 26 459 443 4</p>
+      <p><b>Branch Code:</b> 006145</p>
+    </div>
+    <button class="btn btn-whatsapp" onclick="sendPOPWhatsApp()">📱 Send POP via WhatsApp</button>
+  </div>
 </div>
 
 <script type="module">
@@ -441,24 +833,65 @@ const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
 let cart = [];
+let isClientMode = window.location.search.includes('client=true');
+
 const specialRef = ref(db, 'catalog/special');
 const stockRef = ref(db, 'catalog/stock');
 
 onValue(specialRef, (snapshot) => {
-  document.getElementById('specialBanner').classList.toggle('show', snapshot.val());
-  document.getElementById('syncStatus').innerText = '🟢 Live';
+  let isActive = snapshot.val();
+  document.getElementById('specialBanner').classList.toggle('show', isActive);
+  document.getElementById('syncStatus').innerText = '🟢 Live Sync';
 });
 
 onValue(stockRef, (snapshot) => {
   let stock = snapshot.val() || {};
   document.querySelectorAll('.card[data-id]').forEach(card => {
-    card.classList.toggle('oos', stock[card.dataset.id]);
+    let id = card.dataset.id;
+    let isOOS = stock[id];
+    if(isOOS) {
+      card.classList.add('oos');
+      let btn = card.querySelector('.btn');
+      if(btn) btn.disabled = true;
+    } else {
+      card.classList.remove('oos');
+      let btn = card.querySelector('.btn');
+      if(btn) btn.disabled = false;
+    }
   });
+  document.getElementById('syncStatus').innerText = '🟢 Synced ' + new Date().toLocaleTimeString();
 });
+
+window.toggleSpecial = function() {
+  let banner = document.getElementById('specialBanner');
+  let newState =!banner.classList.contains('show');
+  set(specialRef, newState);
+}
+
+window.toggleStock = function(cardId) {
+  let card = document.getElementById(cardId);
+  let isOOS = card.classList.contains('oos');
+  set(ref(db, 'catalog/stock/' + cardId),!isOOS);
+}
+
+window.copyClientLink = function() {
+  let baseUrl = window.location.href.split('?')[0];
+  let clientUrl = baseUrl + '?client=true';
+  document.getElementById('clientLink').value = clientUrl;
+  document.getElementById('copyBox').style.display = 'flex';
+  document.getElementById('clientLink').select();
+  document.execCommand('copy');
+  alert('Client link copied! Stock syncs live to all phones.');
+}
+
+window.shareWhatsApp = function() {
+  let clientUrl = document.getElementById('clientLink').value;
+  window.open(`https://wa.me/?text=${encodeURIComponent('Order from SHANA Enterprise here: ' + clientUrl + '\n\nStock updates live automatically')}`, '_blank');
+}
 
 window.addToCart = function(name, price, qtyId) {
   let qty = parseInt(document.getElementById(qtyId).value);
-  if(qty <= 0) return alert('Enter quantity');
+  if(qty <= 0) { alert('Enter quantity first'); return; }
 
   let existing = cart.find(item => item.name === name);
   if(existing) {
@@ -470,6 +903,7 @@ window.addToCart = function(name, price, qtyId) {
 
   updateCart();
   document.getElementById(qtyId).value = 0;
+  alert(name + ' x' + qty + ' added');
 }
 
 function updateCart() {
@@ -478,45 +912,85 @@ function updateCart() {
 
   document.getElementById('cartItems').innerText = itemCount + ' items';
   document.getElementById('cartTotal').innerText = total.toLocaleString();
+  document.getElementById('qrAmount').innerText = total.toLocaleString();
   document.getElementById('cartBox').style.display = cart.length > 0? 'block' : 'none';
 
-  document.getElementById('cartList').innerHTML = cart.map((item, i) => `
+  document.getElementById('qrCode').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=Beneficiary:SHANA%20ENTERPRISE%20PTY%20LTD%0AAccount:10264594434%0ABranch:006145%0AAmount:${total}`;
+
+  let listHTML = cart.map((item, index) => `
     <div class="cart-item">
-      <div>${item.name} x${item.qty}</div>
-      <div>R${item.subtotal.toLocaleString()}</div>
+      <div style="flex:1">
+        <b>${item.name}</b><br>
+        <small>${item.qty} x R${item.price.toLocaleString()} = R${item.subtotal.toLocaleString()}</small>
+      </div>
+      <button class="btn-red" onclick="removeItem(${index})">Remove</button>
     </div>
   `).join('');
+
+  document.getElementById('cartList').innerHTML = listHTML;
 }
 
-window.sendWhatsAppOrder = function() {
-  if(cart.length === 0) return;
-  let total = cart.reduce((sum, item) => sum + item.subtotal, 0);
-  let msg = 'Hello SHANA Enterprise, new order:\n\n' +
-    cart.map(i => `• ${i.name} x${i.qty} - R${i.subtotal}`).join('\n') +
-    `\n\nTOTAL: R${total}`;
-  window.open(`https://wa.me/27703068050?text=${encodeURIComponent(msg)}`, '_blank');
+window.removeItem = function(index) {
+  cart.splice(index, 1);
+  updateCart();
 }
 
 window.clearCart = function() {
-  if(confirm('Clear cart?')) {
+  if(confirm('Cancel entire order? All items will be removed.')) {
     cart = [];
     updateCart();
   }
 }
 
-window.toggleSpecial = function() {
-  set(ref(db, 'catalog/special'),!document.getElementById('specialBanner').classList.contains('show'));
+window.sendWhatsAppOrder = function() {
+  if(cart.length === 0) return;
+  let total = cart.reduce((sum, item) => sum + item.subtotal, 0);
+  let orderText = 'Hello SHANA Enterprise, new order:\n\n';
+  cart.forEach(item => {
+    orderText += `• ${item.name}\n Qty: ${item.qty} | R${item.subtotal.toLocaleString()}\n\n`;
+  });
+  orderText += `TOTAL: R${total.toLocaleString()}\n\nShop Name: \nAddress: \nPhone: `;
+  window.open(`https://wa.me/27703068050?text=${encodeURIComponent(orderText)}`, '_blank');
 }
 
-window.toggleStock = function(id) {
-  set(ref(db, 'catalog/stock/' + id),!document.getElementById(id).classList.contains('oos'));
+window.openPaymentModal = function() {
+  if(cart.length === 0) { alert('Add items to cart first'); return; }
+  document.getElementById('paymentModal').style.display = 'block';
 }
 
-window.copyClientLink = function() {
-  let url = window.location.href.split('?')[0] + '?client=true';
-  document.getElementById('clientLink').value = url;
-  document.getElementById('copyBox').style.display = 'block';
-  navigator.clipboard.writeText(url);
+window.closePaymentModal = function() {
+  document.getElementById('paymentModal').style.display = 'none';
+}
+
+window.sendPOPWhatsApp = function() {
+  let total = cart.reduce((sum, item) => sum + item.subtotal, 0);
+  let msg = 'POP attached for SHANA Enterprise order.\nAmount: R' + total.toLocaleString();
+  window.open(`https://wa.me/27703068050?text=${encodeURIComponent(msg)}`, '_blank');
+  closePaymentModal();
+}
+
+window.generateInvoicePDF = function() {
+  if(cart.length === 0) { alert('Add items first'); return; }
+  let total = cart.reduce((sum, item) => sum + item.subtotal, 0);
+  let win = window.open('', '_blank');
+  win.document.write(`<h2>SHANA Enterprise Invoice - Total R${total.toLocaleString()}</h2><p>Bank: Standard Bank 10 26 459 443 4 Branch: 006145</p><button onclick="window.print()">Print/Save PDF</button>`);
+  win.document.close();
+}
+
+window.sendInvoiceWhatsApp = function() {
+  let clientName = document.getElementById('clientName').value || 'Customer';
+  let msg = `Hello ${clientName}, your SHANA Enterprise invoice is ready.\nAmount: R${cart.reduce((sum, item) => sum + item.subtotal, 0).toLocaleString()}`;
+  window.open(`https://wa.me/27703068050?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+window.onclick = function(event) {
+  if(event.target.classList.contains('modal')) {
+    event.target.style.display = 'none';
+  }
+}
+
+if(isClientMode) {
+  document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
 }
 </script>
 
