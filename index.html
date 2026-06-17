@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHANA Enterprise - Wholesale Catalog</title>
+<style>
+:root{--bg:#fff9f0;--card:#ffffff;--accent:#d97706;--green:#16a34a;--red:#dc2626;--blue:#2563eb;--purple:#7c3aed;--text:#1a1a1a;--muted:#6b7280}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:0;padding-bottom:220px}
+.header{background:linear-gradient(135deg,#d97706,#b45309);color:white;padding:15px;text-align:center;position:relative}
+.logo{width:80px;height:80px;border-radius:50%;background:white;padding:5px;margin:0 auto 10px;border:3px solid white;object-fit:cover}
+.header h1{margin:0;font-size:22px}
+.header p{margin:5px 0;font-size:12px}
+.special-banner{background:#fef3c7;color:#92400e;padding:10px;text-align:center;font-weight:bold;font-size:13px;border-bottom:3px solid var(--accent);display:none}
+.special-banner.show{display:block}
+.container{padding:15px;max-width:900px;margin:0 auto}
+.badge{background:var(--green);color:white;padding:4px 8px;border-radius:20px;font-size:10px;display:inline-block;margin:3px}
+.badge.red{background:var(--red)}
+.badge.blue{background:var(--blue)}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,0.1);position:relative}
+.card.oos{opacity:0.5}
+.card.oos::after{content:'OUT OF STOCK';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-15deg);background:var(--red);color:white;padding:8px 20px;font-weight:bold;border-radius:5px;font-size:14px;z-index:10}
+.card img{width:100%;height:180px;object-fit:cover;border-radius:8px;margin-bottom:8px;border:2px solid #f3f4f6}
+.card h3{margin:5px 0;color:var(--accent);font-size:16px}
+.price{font-size:18px;font-weight:bold;color:var(--green)}
+.old-price{text-decoration:line-through;color:var(--muted);font-size:12px;margin-left:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.btn{background:var(--accent);color:white;border:none;padding:10px 15px;border-radius:8px;font-weight:bold;cursor:pointer;width:100%;margin-top:8px}
+.btn:disabled{background:var(--muted);cursor:not-allowed}
+.btn-whatsapp{background:#25D366}
+.btn-secondary{background:#374151;font-size:12px}
+.btn-blue{background:var(--blue)}
+.btn-red{background:var(--red);font-size:11px;padding:6px 10px}
+.btn-purple{background:var(--purple)}
+.btn-green{background:var(--green)}
+.section-title{font-size:18px;margin:20px 0 10px 0;color:var(--accent);border-left:4px solid var(--accent);padding-left:10px}
+.company{font-size:11px;color:var(--muted);text-align:center;margin:20px 0;line-height:1.6}
+.qty-input{width:60px;padding:5px;border:1px solid #ccc;border-radius:4px;text-align:center;margin:0 5px}
+input[type="text"]{width:100%;padding:8px;margin:5px 0;border:1px solid #ccc;border-radius:6px;box-sizing:border-box}
+
+/* FIXED CART */
+.cart{position:fixed;bottom:0;left:0;right:0;background:var(--card);padding:12px;border-top:3px solid var(--accent);box-shadow:0 -2px 10px rgba(0,0,0,0.15);max-height:300px;overflow-y:auto}
+.cart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cart-total{font-size:20px;font-weight:bold;color:var(--green);margin:10px 0}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px dashed #ddd;font-size:12px;background:#fafafa;border-radius:6px;margin-bottom:5px}
+
+/* Modal Styles */
+.modal{display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.5)}
+.modal-content{background:var(--card);margin:5% auto;padding:20px;border-radius:12px;width:90%;max-width:500px;box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+.close{float:right;font-size:24px;cursor:pointer}
+.bank-details{background:#f0f9ff;border:2px solid var(--blue);padding:15px;border-radius:8px;margin:15px 0}
+.qr-box{text-align:center;margin:15px 0;padding:15px;background:#fff;border:2px dashed var(--accent);border-radius:8px}
+.qr-box img{width:180px;height:180px;margin:10px auto;display:block}
+.admin-panel{background:#f3f4f6;padding:10px;border-radius:8px;margin:15px 0;border:2px dashed var(--accent)}
+.admin-panel h4{margin:5px 0;font-size:13px}
+.toggle-btn{background:#6b7280;color:white;border:none;padding:4px 8px;border-radius:4px;font-size:10px;cursor:pointer;margin-left:5px}
+.copy-box{display:flex;gap:5px;margin-top:8px}
+.copy-box input{flex:1;padding:6px;border:1px solid #ccc;border-radius:4px;font-size:11px}
+.sync-status{position:fixed;top:70px;right:10px;z-index:999;background:var(--green);color:white;padding:6px 10px;border-radius:20px;font-size:10px;font-weight:bold}
+.admin-only{display:block}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="sync-status" id="syncStatus">🟡 Connecting...</div>
+
+<div class="special-banner" id="specialBanner">
+🎉 MONTHLY SPECIAL: Buy 2 Perfume Sets, Get 1 Face Serum FREE!
+</div>
+
+<div class="header">
+ <img src="https://files.catbox.moe/jsofm6.png" alt="SHANA Enterprise Logo" class="logo">
+  <h1>SHANA ENTERPRISE</h1>
+  <p>Perfumes • Face Products • Bags | Wholesale & Retail</p>
+  <span class="badge">Free Delivery 20km</span>
+  <span class="badge">Bulk Discounts</span>
+  <span class="badge blue">EFT + QR Pay</span>
+</div>
+
+<div class="container">
+
+<!-- ADMIN PANEL - HIDDEN IN CLIENT MODE -->
+<div class="admin-panel admin-only" id="adminPanel">
+  <h4>⚙️ Admin Controls - Live Sync to All Clients</h4>
+  <button class="btn-secondary" onclick="toggleSpecial()">Toggle Monthly Special</button>
+  <button class="btn-blue" onclick="openDeliveryTracker()">Update Delivery Status</button>
+  <button class="btn-green" onclick="copyClientLink()">📤 Send Client Link</button>
+  <div class="copy-box" id="copyBox" style="display:none">
+    <input type="text" id="clientLink" readonly>
+    <button class="btn-whatsapp" onclick="shareWhatsApp()">Share</button>
+  </div>
+  <small style="display:block;margin-top:5px;color:var(--muted)">Changes sync instantly to all client phones</small>
+</div>
+
+<div class="section-title">💎 Perfume Bundles</div>
+<div class="grid">
+
+<div class="card" id="cardA" data-id="cardA">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardA')">OOS</button>
+  <img src="https://files.catbox.moe/9w69eo.jpg" alt="Perfume Starter Pack">
+  <h3>Perfume Starter Pack - R450</h3>
+  <p><b>Perfect for resellers</b><br>6x 50ml Designer Inspired Perfumes<br>6x 30ml Oil Perfumes<br>12x Testers</p>
+  <div><span class="price">R450</span> <span class="old-price">R540</span></div>
+  <div style="margin-top:8px">Qty: <input type="number" class="qty-input" id="packA" value="0" min="0"></div>
+  <button class="btn" id="btnA" onclick="addToCart('Perfume Starter Pack', 450, 'packA')">Add to Order</button>
+</div>
+
+<div class="card" id="cardB" data-id="cardB">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardB')">OOS</button>
+  <img src="https://i.imgur.com/PLACEHOLDER_PACKB.jpg" alt="Luxury Perfume Pack">
+  <h3>Luxury Perfume Pack - R680</h3>
+  <p><b>Premium range</b><br>12x 100ml Premium Perfumes<br>6x Gift Sets<br>12x Mini Sprays</p>
+  <div><span class="price">R680</span> <span class="old-price">R820</span></div>
+  <div style="margin-top:8px">Qty: <input type="number" class="qty-input" id="packB" value="0" min="0"></div>
+  <button class="btn" id="btnB" onclick="addToCart('Luxury Perfume Pack', 680, 'packB')">Add to Order</button>
+</div>
+
+</div>
+
+<div class="section-title">🧴 Face & Skincare Products</div>
+<div class="grid">
+
+<div class="card" id="cardS1" data-id="cardS1">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardS1')">OOS</button>
+  <img src="https://files.catbox.moe/tpj6js.jpg" alt="Face Care Pack">
+  <h3>Face Care Pack - R1,250</h3>
+  <p>24x Face Cleansers<br>24x Moisturizers<br>12x Serums<br>12x Face Masks</p>
+  <div><span class="price">R1,250</span> <span class="old-price">R1,520</span></div>
+  <div style="margin-top:8px">Qty: <input type="number" class="qty-input" id="super1" value="0" min="0"></div>
+  <button class="btn" id="btnS1" onclick="addToCart('Face Care Pack', 1250, 'super1')">Add to Order</button>
+</div>
+
+<div class="card" id="cardS2" data-id="cardS2">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardS2')">OOS</button>
+  <img src="https://files.catbox.moe/0ewdqu.jpg" alt="Skincare Bulk Pack">
+  <h3>Skincare Bulk Pack - R2,100</h3>
+  <p>48x Toners<br>48x Face Creams<br>24x Eye Creams<br>24x Scrubs</p>
+  <div><span class="price">R2,100</span> <span class="old-price">R2,580</span></div>
+  <div style="margin-top:8px">Qty: <input type="number" class="qty-input" id="super2" value="0" min="0"></div>
+  <button class="btn" id="btnS2" onclick="addToCart('Skincare Bulk Pack', 2100, 'super2')">Add to Order</button>
+</div>
+
+</div>
+
+<div class="section-title">👜 Bags Collection</div>
+<div class="grid">
+
+<div class="card" id="cardMango" data-id="cardMango">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardMango')">OOS</button>
+  <img src="https://files.catbox.moe/eubp5l.jpg" alt="Handbags">
+  <h3>Handbags Set</h3>
+  <p>12 units/case | Mixed Designs<br>Wholesale: R120 each<br>Retail: R180-R250 | Profit: R60-R130</p>
+  <div><span class="price">R1,440/case</span></div>
+  <div style="margin-top:8px">Cases: <input type="number" class="qty-input" id="mango" value="0" min="0"></div>
+  <button class="btn" id="btnMango" onclick="addToCart('Handbags Set x12', 1440, 'mango')">Add</button>
+</div>
+
+<div class="card" id="cardEmpire" data-id="cardEmpire">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardEmpire')">OOS</button>
+  <img src="https://files.catbox.moe/tqb15p.jpg" alt="Travel Bags">
+  <h3>Travel Bags Set</h3>
+  <p>6 units/case | Duffel + Backpack<br>Wholesale: R250 each<br>Retail: R350-R450 | Profit: R100-R200</p>
+  <div><span class="price">R1,500/case</span></div>
+  <div style="margin-top:8px">Cases: <input type="number" class="qty-input" id="empire" value="0" min="0"></div>
+  <button class="btn" id="btnEmpire" onclick="addToCart('Travel Bags Set x6', 1500, 'empire')">Add</button>
+</div>
+
+<div class="card" id="cardChilli" data-id="cardChilli">
+  <button class="toggle-btn admin-only" onclick="toggleStock('cardChilli')">OOS</button>
+  <img src="https://files.catbox.moe/zvajom.jpg" alt="Ladies Bags">
+  <h3>Ladies Bags Set</h3>
+  <p>24 units/case | Sling + Shoulder Bags<br>Wholesale: R80 each<br>Retail: R120-R150 | Profit: R40-R70</p>
+  <div><span class="price">R1,920/case</span></div>
+  <div style="margin-top:8px">Cases: <input type="number" class="qty-input" id="chilli" value="0" min="0"></div>
+  <button class="btn" id="btnChilli" onclick="addToCart('Ladies Bags Set x24', 1920, 'chilli')">Add</button>
+</div>
+
+</div>
+
+<!-- INVOICE GENERATOR - ADMIN ONLY -->
+<div class="section-title admin-only">🧾 Invoice Generator</div>
+<div class="card admin-only">
+  <h3>Create Invoice for Client</h3>
+  <input type="text" id="clientName" placeholder="Client/Shop Name">
+  <input type="text" id="clientPhone" placeholder="Client Phone">
+  <input type="text" id="clientAddress" placeholder="Delivery Address">
+  <button class="btn btn-purple" onclick="generateInvoicePDF()">📄 Generate Invoice PDF</button>
+  <button class="btn btn-whatsapp" onclick="sendInvoiceWhatsApp()">📱 Send Invoice via WhatsApp</button>
+</div>
+
+<div class="company">
+  <b>SHANA ENTERPRISE PTY LTD</b><br>
+  Perfumes • Face Products • Bags - Wholesale & Retail<br>
+  📞 <b>068 254 7352</b> | 📞 <b>069 894 9596</b><br>
+  📧 <b>shanaenterprise@gmail.com</b>
+</div>
+
+</div>
+
+<!-- CART WITH CANCEL + QR -->
+<div class="cart" id="cartBox" style="display:none">
+  <div class="cart-header">
+    <div><b>Your Order:</b> <span id="cartItems">0 items</span></div>
+    <button class="btn-red" onclick="clearCart()">🗑️ Cancel Order</button>
+  </div>
+  <div id="cartList"></div>
+  <div class="cart-total">Total: R<span id="cartTotal">0</span></div>
+  <button class="btn btn-whatsapp" onclick="sendWhatsAppOrder()">📱 Send Order via WhatsApp</button>
+  <button class="btn btn-blue" onclick="openPaymentModal()">💳 Pay with QR/EFT</button>
+</div>
+
+<!-- EFT + QR Payment Modal -->
+<div id="paymentModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closePaymentModal()">&times;</span>
+    <h3>💳 Pay with QR Code - Standard Bank</h3>
+    <div class="qr-box">
+      <p><b>Scan to Pay SHANA Enterprise</b></p>
+      <img id="qrCode" src="" alt="QR Code">
+      <p><b>Amount: R<span id="qrAmount">0</span></b></p>
+    </div>
+    <div class="bank-details">
+      <p><b>Bank:</b> Standard Bank</p>
+      <p><b>Account Name:</b> SHANA ENTERPRISE PTY LTD</p>
+      <p><b>Account Number:</b> 10 26 459 443 4</p>
+      <p><b>Branch Code:</b> 006145</p>
+    </div>
+    <button class="btn btn-whatsapp" onclick="sendPOPWhatsApp()">📱 Send POP via WhatsApp</button>
+  </div>
+</div>
+
+<!-- Firebase SDK + Live Sync -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+// YOUR FIREBASE CONFIG
+const firebaseConfig = {
+  apiKey: "AIzaSyAE-2ZlY3dPKKWNNQIYt6SG846BboS5-VI",
+  authDomain: "twinz-catalog.firebaseapp.com",
+  databaseURL: "https://twinz-catalog-default-rtdb.firebaseio.com",
+  projectId: "twinz-catalog",
+  storageBucket: "twinz-catalog.firebasestorage.app",
+  messagingSenderId: "472687488237",
+  appId: "1:472687488237:web:bc0164733c283da59a30e4"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+let cart = [];
+let invoiceNo = 'SHANA-INV-' + Date.now().toString().slice(-6);
+let isClientMode = window.location.search.includes('client=true');
+
+// LISTEN FOR REALTIME CHANGES FROM FIREBASE
+const specialRef = ref(db, 'catalog/special');
+const stockRef = ref(db, 'catalog/stock');
+
+onValue(specialRef, (snapshot) => {
+  let isActive = snapshot.val();
+  document.getElementById('specialBanner').classList.toggle('show', isActive);
+  document.getElementById('syncStatus').innerText = '🟢 Live Sync';
+});
+
+onValue(stockRef, (snapshot) => {
+  let stock = snapshot.val() || {};
+  document.querySelectorAll('.card[data-id]').forEach(card => {
+    let id = card.dataset.id;
+    let isOOS = stock[id];
+    if(isOOS) {
+      card.classList.add('oos');
+      let btn = card.querySelector('.btn');
+      if(btn) btn.disabled = true;
+    } else {
+      card.classList.remove('oos');
+      let btn = card.querySelector('.btn');
+      if(btn) btn.disabled = false;
+    }
+  });
+  document.getElementById('syncStatus').innerText = '🟢 Synced ' + new Date().toLocaleTimeString();
+});
+
+// SYNCED FUNCTIONS - ADMIN ONLY
+window.toggleSpecial = function() {
+  let banner = document.getElementById('specialBanner');
+  let newState =!banner.classList.contains('show');
+  set(specialRef, newState);
+}
+
+window.toggleStock = function(cardId) {
+  let card = document.getElementById(cardId);
+  let isOOS = card.classList.contains('oos');
+  set(ref(db, 'catalog/stock/' + cardId),!isOOS);
+}
+
+window.copyClientLink = function() {
+  let baseUrl = window.location.href.split('?')[0];
+  let clientUrl = baseUrl + '?client=true';
+  document.getElementById('clientLink').value = clientUrl;
+  document.getElementById('copyBox').style.display = 'flex';
+  document.getElementById('clientLink').select();
+  document.execCommand('copy');
+  alert('Client link copied! Stock syncs live to all phones.');
+}
+
+window.shareWhatsApp = function() {
+  let clientUrl = document.getElementById('clientLink').value;
+  window.open(`https://wa.me/?text=${encodeURIComponent('Order from SHANA Enterprise here: ' + clientUrl + '\n\nStock updates live automatically')}`, '_blank');
+}
+
+// CART FUNCTIONS
+window.addToCart = function(name, price, qtyId) {
+  let qty = parseInt(document.getElementById(qtyId).value);
+  if(qty <= 0) { alert('Enter quantity first'); return; }
+
+  let existing = cart.find(item => item.name === name);
+  if(existing) {
+    existing.qty += qty;
+    existing.subtotal = existing.qty * price;
+  } else {
+    cart.push({name, price, qty, subtotal: price * qty});
+  }
+
+  updateCart();
+  document.getElementById(qtyId).value = 0;
+  alert(name + ' x' + qty + ' added');
+}
+
+function updateCart() {
+  let total = cart.reduce((sum, item) => sum + item.subtotal, 0);
+  let itemCount = cart.reduce((sum, item) => sum + item.qty, 0);
+
+  document.getElementById('cartItems').innerText = itemCount + ' items';
+  document.getElementById('cartTotal').innerText = total.toLocaleString();
+  document.getElementById('qrAmount').innerText = total.toLocaleString();
+  document.getElementById('cartBox').style.display = cart.length > 0? 'block' : 'none';
+
+  document.getElementById('qrCode').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=Beneficiary:SHANA%20ENTERPRISE%20PTY%20LTD%0AAccount:10264594434%0ABranch:006145%0AAmount:${total}`;
+
+  let listHTML = cart.map((item, index) => `
+    <div class="cart-item">
+      <div style="flex:1">
+        <b>${item.name}</b><br>
+        <small>${item.qty} x R${item.price.toLocaleString()} = R${item.subtotal.toLocaleString()}</small>
+      </div>
+      <button class="btn-red" onclick="removeItem(${index})">Remove</button>
+    </div>
+  `).join('');
+
+  document.getElementById('cartList').innerHTML = listHTML;
+}
+
+window.removeItem = function(index) {
+  cart.splice(index, 1);
+  updateCart();
+}
+
+window.clearCart = function() {
+  if(confirm('Cancel entire order? All items will be removed.')) {
+    cart = [];
+    updateCart();
+  }
+}
+
+window.sendWhatsAppOrder = function() {
+  if(cart.length === 0) return;
+  let total = cart.reduce((sum, item) => sum + item.subtotal, 0);
+  let orderText = 'Hello SHANA Enterprise, new order:\n\n';
+  cart.forEach(item => {
+    orderText += `• ${item.name}\n Qty: ${item.qty} | R${item.subtotal.toLocaleString()}\n\n`;
+  });
+  orderText += `TOTAL: R${total.toLocaleString()}\n\nShop Name: \nAddress: \nPhone: `;
+  window.open(`https://wa.me/27682547352?text=${encodeURIComponent(orderText)}`, '_blank');
+}
+
+window.openPaymentModal = function() {
+  if(cart.length === 0) { alert('Add items to cart first'); return; }
+  document.getElementById('paymentModal').style.display = 'block';
+}
+
+window.closePaymentModal = function() {
+  document.getElementById('paymentModal').style.display = 'none';
+}
+
+window.sendPOPWhatsApp = function() {
+  let total = cart.reduce((sum, item) => sum + item.subtotal, 0);
+  let msg = 'POP attached for SHANA Enterprise order.\nAmount: R' + total.toLocaleString();
+  window.open(`https://wa.me/27682547352?text=${encodeURIComponent(msg)}`, '_blank');
+  closePaymentModal();
+}
+
+window.generateInvoicePDF = function() {
+  if(cart.length === 0) { alert('Add items first'); return; }
+  let total = cart.reduce((sum, item) => sum + item.subtotal, 0);
+  let win = window.open('', '_blank');
+  win.document.write(`<h2>SHANA Enterprise Invoice - Total R${total.toLocaleString()}</h2><p>Bank: Standard Bank 10 26 459 443 4 Branch: 006145</p><button onclick="window.print()">Print/Save PDF</button>`);
+  win.document.close();
+}
+
+window.sendInvoiceWhatsApp = function() {
+  let clientName = document.getElementById('clientName').value || 'Customer';
+  let msg = `Hello ${clientName}, your SHANA Enterprise invoice is ready.\nAmount: R${cart.reduce((sum, item) => sum + item.subtotal, 0).toLocaleString()}`;
+  window.open(`https://wa.me/27682547352?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+window.onclick = function(event) {
+  if(event.target.classList.contains('modal')) {
+    event.target.style.display = 'none';
+  }
+}
+
+// INIT - Hide admin + invoice in client mode
+if(isClientMode) {
+  document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+}
+</script>
+
+</body>
+  </html>
